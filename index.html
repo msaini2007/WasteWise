@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WasteWise — WasteWise Intelligence</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/wastewise-mark.svg">
+  <script src="app-core.js" defer></script>
+</head>
+<body>
+
+  <!-- Floating Ambient Background -->
+  <div class="ambient-bg">
+    <div class="circle one"></div>
+    <div class="circle two"></div>
+  </div>
+
+  <div class="container">
+    
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <a href="index.html" class="logo">
+        <img class="logo-mark" src="assets/wastewise-mark.svg" alt="WasteWise logo">
+        <div>
+          <h2>WasteWise</h2>
+          <p>WasteWise Smart Waste Intelligence</p>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link active">Home</a></li>
+        <li><a href="separator.html" class="nav-link">AI Separator</a></li>
+        <li><a href="tracker.html" class="nav-link">Live Tracker</a></li>
+        <li><a href="report.html" class="nav-link">Report Waste</a></li>
+        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      </ul>
+
+      <div class="nav-controls">
+        <select id="themeSelect" class="theme-select" onchange="swApp.setTheme(this.value)">
+          <option value="emerald">🌱 Eco Emerald</option>
+          <option value="dark">🌙 Cyber Dark</option>
+          <option value="ocean">🌊 Ocean Breeze</option>
+          <option value="solar">☀️ Sunset Solar</option>
+        </select>
+
+        <div class="status-badge">
+          <div class="status-dot"></div>
+          System Online
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <span class="section-kicker">
+          SIH 2026 • SMART INDIA HACKATHON
+        </span>
+
+        <h1>
+          Digital waste intelligence for <span>cleaner cities.</span>
+        </h1>
+
+        <p>
+          A civic-ready WasteWise Management platform that combines AI-driven waste segregation, real-time fleet tracking, public reporting, and operational analytics to improve urban sustainability.
+        </p>
+
+        <div class="hero-actions">
+          <a href="separator.html" class="btn btn-primary">
+            🤖 Try AI Separator
+          </a>
+          <a href="tracker.html" class="btn btn-secondary">
+            🗺️ Track Collection
+          </a>
+          <button class="btn btn-blue" onclick="openDemoModal()">
+            ⚡ Quick Demo
+          </button>
+        </div>
+
+        <div class="hero-meta">
+          <span>AI Segregation</span>
+          <span>GPS Monitoring</span>
+          <span>Smart Reporting</span>
+        </div>
+      </div>
+
+      <!-- Hero Visual Card -->
+      <div class="card hero-visual">
+        <div class="hero-visual-badge">SIH WasteWise Platform</div>
+        <div class="hero-icon">♻️</div>
+        <h3>AI Powered Recycling</h3>
+        <p>Instant waste identification and disposal guidance for cleaner neighborhoods.</p>
+        <div class="hero-metrics">
+          <div>
+            <strong>14.8K+</strong>
+            <span>AI scans</span>
+          </div>
+          <div>
+            <strong>98.4%</strong>
+            <span>resolution</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE STATS BANNER -->
+    <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+      <div class="card card-hover" style="display: flex; align-items: center; gap: 15px;">
+        <div style="font-size: 32px; background: var(--accent-light); padding: 12px; border-radius: 16px;">🤖</div>
+        <div>
+          <h3 style="font-size: 24px; color: var(--accent-primary);" id="statScans">0</h3>
+          <p style="font-size: 11px; color: var(--text-muted);">AI Items Classified</p>
+        </div>
+      </div>
+
+      <div class="card card-hover" style="display: flex; align-items: center; gap: 15px;">
+        <div style="font-size: 32px; background: var(--blue-light); padding: 12px; border-radius: 16px;">🚛</div>
+        <div>
+          <h3 style="font-size: 24px; color: var(--blue-primary);" id="statTrucks">1 Vehicle</h3>
+          <p style="font-size: 11px; color: var(--text-muted);">Live Tracked GPS</p>
+        </div>
+      </div>
+
+      <div class="card card-hover" style="display: flex; align-items: center; gap: 15px;">
+        <div style="font-size: 32px; background: var(--warning-light); padding: 12px; border-radius: 16px;">📢</div>
+        <div>
+          <h3 style="font-size: 24px; color: var(--warning-color);" id="statReports">0</h3>
+          <p style="font-size: 11px; color: var(--text-muted);">Complaint Resolution</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURE SOLUTIONS -->
+    <div style="text-align: center; margin: 40px 0 25px;">
+      <h2 style="font-size: 26px; color: var(--text-main);">WasteWise Solutions</h2>
+      <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">A complete civic infrastructure for segregation, collection, reporting, and monitoring.</p>
+    </div>
+
+    <div class="card-grid">
+      <a href="separator.html" class="card card-hover" style="text-decoration: none; text-align: left;">
+        <div style="font-size: 34px; margin-bottom: 12px;">🤖</div>
+        <h3 style="color: var(--text-main); font-size: 17px; margin-bottom: 6px;">AI Waste Separator</h3>
+        <p style="color: var(--text-muted); font-size: 12px;">Scan waste items using camera or image upload to get instant disposal bin recommendations.</p>
+        <div style="margin-top: 15px; color: var(--accent-primary); font-weight: 700; font-size: 12px;">Launch Camera →</div>
+      </a>
+
+      <a href="tracker.html" class="card card-hover" style="text-decoration: none; text-align: left;">
+        <div style="font-size: 34px; margin-bottom: 12px;">🗺️</div>
+        <h3 style="color: var(--text-main); font-size: 17px; margin-bottom: 6px;">Live Map Tracker</h3>
+        <p style="color: var(--text-muted); font-size: 12px;">Real-time GPS tracking of collection trucks, smart bin fill levels, and pickup routes.</p>
+        <div style="margin-top: 15px; color: var(--blue-primary); font-weight: 700; font-size: 12px;">Open Live Map →</div>
+      </a>
+
+      <a href="report.html" class="card card-hover" style="text-decoration: none; text-align: left;">
+        <div style="font-size: 34px; margin-bottom: 12px;">📢</div>
+        <h3 style="color: var(--text-main); font-size: 17px; margin-bottom: 6px;">Waste Reporting</h3>
+        <p style="color: var(--text-muted); font-size: 12px;">Report overflowing public bins or uncollected waste with GPS pin location & photo upload.</p>
+        <div style="margin-top: 15px; color: var(--warning-color); font-weight: 700; font-size: 12px;">Submit Report →</div>
+      </a>
+
+      <a href="dashboard.html" class="card card-hover" style="text-decoration: none; text-align: left;">
+        <div style="font-size: 34px; margin-bottom: 12px;">📊</div>
+        <h3 style="color: var(--text-main); font-size: 17px; margin-bottom: 6px;">Analytics Dashboard</h3>
+        <p style="color: var(--text-muted); font-size: 12px;">Monitor waste statistics, collection charts, complaints logs, and emergency vehicle dispatch.</p>
+        <div style="margin-top: 15px; color: var(--accent-primary); font-weight: 700; font-size: 12px;">View Analytics →</div>
+      </a>
+    </div>
+
+    <!-- LIVE SYSTEM ACTIVITY FEED TICKER -->
+    <div class="card" style="margin-top: 30px; text-align: left;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h4 style="font-size: 15px; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+          ⚡ Live Activity Stream
+        </h4>
+        <span style="font-size: 11px; color: var(--accent-text); background: var(--accent-light); padding: 4px 10px; border-radius: 12px; font-weight: 700;">REAL-TIME TICKER</span>
+      </div>
+      <div id="activityTicker" style="font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px;">
+        <p style="padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">🚛 <strong>Truck #SW-102:</strong> Emptied Bin #SW-01 (Sector 14 Market) • 2 mins ago</p>
+        <p style="padding-bottom: 8px; border-bottom: 1px solid var(--border-color);">🤖 <strong>AI Separator:</strong> Classified Plastic Bottle (96% Confidence) • 6 mins ago</p>
+        <p>✅ <strong>Ticket #TKT-4812:</strong> Sanitation crew dispatched to Bus Station • 12 mins ago</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="margin-top: 40px; text-align: center; color: var(--text-muted); font-size: 12px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+      <p>♻️ <strong>WasteWise Platform</strong> — Building a cleaner, greener, intelligent future.</p>
+    </footer>
+
+  </div>
+
+  <!-- QUICK DEMO MODAL -->
+  <div class="modal-overlay" id="demoModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>⚡ WasteWise Quick Assistant</h3>
+        <button class="modal-close" onclick="closeDemoModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: left;">
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
+          Test the interactive system functions right away:
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn btn-primary btn-block" onclick="swApp.speakText('Welcome to WasteWise. Use the AI Separator to classify plastic, organic, and recyclable items.'); closeDemoModal();">
+            🔊 Test Voice Guide Assistant
+          </button>
+          <button class="btn btn-blue btn-block" onclick="swApp.showToast('Test Notification: Bin #SW-01 is 85% full!', 'warning'); closeDemoModal();">
+            🔔 Test Toast Alert
+          </button>
+          <button class="btn btn-secondary btn-block" onclick="window.location.href='report.html';">
+            📝 Create Test Waste Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openDemoModal() {
+      document.getElementById('demoModal').classList.add('active');
+    }
+    function closeDemoModal() {
+      document.getElementById('demoModal').classList.remove('active');
+    }
+
+    function refreshHomeStats() {
+      const scans = swApp.getAIScans().length;
+      const reports = swApp.getReports();
+      document.getElementById("statScans").textContent = scans;
+      document.getElementById("statReports").textContent = reports.length;
+    }
+    window.addEventListener("load", refreshHomeStats);
+    window.addEventListener("sw_reports_updated", refreshHomeStats);
+
+    // Dynamic Activity Stream Updater
+    const tickerItems = [
+      "🚛 <strong>Truck #SW-102:</strong> Arrived at Sector 15 Collection Point",
+      "🤖 <strong>AI Separator:</strong> Detected Wet Organic Waste (98% Confidence)",
+      "📢 <strong>New Report:</strong> Waste Complaint submitted for Green Avenue",
+      "✅ <strong>Sanitation Crew:</strong> Completed route in Sector 14"
+    ];
+
+    setInterval(() => {
+      const ticker = document.getElementById('activityTicker');
+      if (ticker) {
+        const randomItem = tickerItems[Math.floor(Math.random() * tickerItems.length)];
+        const timeAgo = "Just now";
+        const newP = document.createElement('p');
+        newP.style.paddingBottom = "8px";
+        newP.style.borderBottom = "1px solid var(--border-color)";
+        newP.innerHTML = `${randomItem} • ${timeAgo}`;
+        
+        ticker.insertBefore(newP, ticker.firstChild);
+        if (ticker.children.length > 3) {
+          ticker.removeChild(ticker.lastChild);
+        }
+      }
+    }, 7000);
+  </script>
+</body>
+</html>

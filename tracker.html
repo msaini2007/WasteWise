@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WasteWise - Live GPS Tracker</title>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Core App utilities -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/wastewise-mark.svg">
+  <script src="app-core.js" defer></script>
+
+  <style>
+    #map {
+      width: 100%;
+      height: 540px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      z-index: 1;
+    }
+
+    .marker-custom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Ambient Background -->
+  <div class="ambient-bg">
+    <div class="circle one"></div>
+    <div class="circle two"></div>
+  </div>
+
+  <div class="container">
+    
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">🗺️</div>
+        <div>
+          <h2>WasteWise</h2>
+          <p>Live GPS Tracker</p>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="separator.html" class="nav-link">AI Separator</a></li>
+        <li><a href="tracker.html" class="nav-link active">Live Tracker</a></li>
+        <li><a href="report.html" class="nav-link">Report Waste</a></li>
+        <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+      </ul>
+
+      <div class="nav-controls">
+        <select id="themeSelect" class="theme-select" onchange="swApp.setTheme(this.value)">
+          <option value="emerald">🌱 Eco Emerald</option>
+          <option value="dark">🌙 Cyber Dark</option>
+          <option value="ocean">🌊 Ocean Breeze</option>
+          <option value="solar">☀️ Sunset Solar</option>
+        </select>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+      </div>
+    </nav>
+
+    <!-- HEADER CARD -->
+    <div class="card" style="margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div>
+          <h1 style="font-size: 24px; color: var(--text-main); margin-bottom: 4px;">🗺️ Real-Time Collection Map</h1>
+          <p style="color: var(--text-muted); font-size: 13px;">Live GPS tracking of user location, smart waste bins, collection trucks, and community reports.</p>
+        </div>
+        <div class="status-badge">
+          <div class="status-dot"></div>
+          LIVE GPS FEED
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP & CONTROLS CONTAINER -->
+    <div class="card" style="padding: 16px;">
+      
+      <!-- CONTROLS TOOLBAR -->
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+        <button class="btn btn-primary" onclick="startLiveGPS()">📍 Start Live GPS</button>
+        <button class="btn btn-danger" onclick="stopLiveGPS()">⛔ Stop GPS</button>
+        <button class="btn btn-warning" id="simTruckBtn" onclick="toggleTruckSimulation()">🚛 Simulate Truck Route</button>
+        <button class="btn btn-blue" onclick="filterBins('all')">🗑️ Show All Bins</button>
+        <button class="btn btn-secondary" onclick="filterBins('high')">🔴 High Fill (>70%)</button>
+        <button class="btn btn-secondary" onclick="toggleReportMarkers()">📢 User Reports</button>
+        <button class="btn btn-secondary" onclick="centerMap()">🎯 Center</button>
+      </div>
+
+      <!-- MAP CONTAINER -->
+      <div id="map"></div>
+
+      <!-- MAP LEGEND -->
+      <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 15px; padding: 10px 14px; background: var(--bg-glass); border-radius: 12px; font-size: 12px; border: 1px solid var(--border-color);">
+        <span>📍 <strong>Your Location</strong></span>
+        <span>🚛 <strong>Garbage Truck (#SW-102)</strong></span>
+        <span>🔴 <strong>Full Bin (>70%)</strong></span>
+        <span>🟡 <strong>Medium Bin</strong></span>
+        <span>🟢 <strong>Normal Bin</strong></span>
+        <span>⚠️ <strong>Reported Waste Issue</strong></span>
+      </div>
+
+      <!-- STATUS TEXT -->
+      <div id="statusAlert" style="margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--accent-text); background: var(--accent-light); padding: 10px 14px; border-radius: 10px;">
+        🟢 System Ready. Click "Start Live GPS" or "Simulate Truck Route" to activate live elements.
+      </div>
+    </div>
+
+    <!-- INFO CARDS GRID -->
+    <div class="card-grid" style="margin-top: 20px;">
+      <div class="card">
+        <h3 style="font-size: 16px; color: var(--text-main); margin-bottom: 8px;">📍 Your Location</h3>
+        <p id="userLocText" style="font-size: 13px; color: var(--text-muted);">GPS inactive. Click "Start Live GPS".</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 16px; color: var(--text-main); margin-bottom: 8px;">🚛 Collection Vehicle</h3>
+        <p id="truckInfoText" style="font-size: 13px; color: var(--text-muted);">Truck #SW-102 — Standing by</p>
+        <button class="btn btn-sm btn-blue" style="margin-top: 8px;" onclick="openDriverModal()">📞 Contact Driver</button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 16px; color: var(--text-main); margin-bottom: 8px;">🗑️ Smart Bin Status</h3>
+        <p id="binCountText" style="font-size: 13px; color: var(--text-muted);">4 Smart Bins active in sector.</p>
+      </div>
+    </div>
+
+    <!-- DRIVER CONTACT MODAL -->
+    <div class="modal-overlay" id="driverModal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>🚛 Vehicle & Driver Details</h3>
+          <button class="modal-close" onclick="closeDriverModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="text-align: left;">
+          <p style="font-size: 14px; margin-bottom: 8px;"><strong>Vehicle ID:</strong> Truck #SW-102 (Heavy Waste Compactor)</p>
+          <p style="font-size: 14px; margin-bottom: 8px;"><strong>Driver Name:</strong> Rajesh Kumar</p>
+          <p style="font-size: 14px; margin-bottom: 8px;"><strong>Contact Phone:</strong> +91 98765 43210</p>
+          <p style="font-size: 14px; margin-bottom: 8px;"><strong>Current Capacity:</strong> <span style="color: var(--warning-color); font-weight: 700;">68% Full</span></p>
+          <p style="font-size: 14px; margin-bottom: 15px;"><strong>Assigned Zone:</strong> Sector 14, Main Market → Bus Station</p>
+
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-primary btn-block" onclick="swApp.showToast('Calling Driver Rajesh Kumar (+91 98765 43210)...', 'info'); closeDriverModal();">
+              📞 Call Driver
+            </button>
+            <button class="btn btn-secondary btn-block" onclick="closeDriverModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="margin-top: 40px; text-align: center; color: var(--text-muted); font-size: 12px;">
+      ♻️ <strong>WasteWise Telematics</strong> — GPS Route Optimization.
+    </footer>
+
+  </div>
+
+  <script>
+    let map = null;
+    let userMarker = null;
+    let truckMarker = null;
+    let binMarkers = [];
+    let reportMarkers = [];
+    let watchID = null;
+    let gpsSession = 0;
+    let simInterval = null;
+    let showReports = false;
+
+    // Default center (Bikaner Technical University)
+    const DEFAULT_LAT = 28.067121445655964;
+    const DEFAULT_LNG = 73.28909483759648;
+    const DEFAULT_TRUCK_LAT = DEFAULT_LAT + 0.001;
+    const DEFAULT_TRUCK_LNG = DEFAULT_LNG + 0.001;
+
+    function initMap() {
+      map = L.map('map').setView([DEFAULT_LAT, DEFAULT_LNG], 16);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      // Render Bins on initial load
+      renderBins('all');
+      renderTruck([DEFAULT_TRUCK_LAT, DEFAULT_TRUCK_LNG]);
+
+      const visibleMarkers = [...binMarkers, truckMarker];
+      map.fitBounds(L.featureGroup(visibleMarkers).getBounds(), {
+        padding: [32, 32],
+        maxZoom: 15
+      });
+    }
+
+    // Custom Icon Generator
+    function createEmojiIcon(emoji) {
+      return L.divIcon({
+        html: `<div class="marker-custom">${emoji}</div>`,
+        className: '',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      });
+    }
+
+    // Live GPS Location
+    function startLiveGPS() {
+      const statusText = document.getElementById("statusAlert");
+      const userLocText = document.getElementById("userLocText");
+
+      if (!navigator.geolocation) {
+        statusText.innerText = "❌ GPS is not supported by this browser.";
+        userLocText.innerText = "GPS not supported";
+        swApp.showToast("GPS not supported by browser", "error");
+        return;
+      }
+
+      if (watchID !== null) return;
+
+      const session = ++gpsSession;
+      let hasShownGpsToast = false;
+      statusText.innerText = "📍 Fetching live GPS location...";
+      userLocText.innerText = "Connecting to satellites...";
+
+      try {
+        watchID = navigator.geolocation.watchPosition(
+          (pos) => {
+            if (session !== gpsSession) return;
+
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+            if (userMarker) {
+              userMarker.setLatLng([lat, lng]);
+            } else {
+              userMarker = L.marker([lat, lng], { icon: createEmojiIcon("📍") })
+                .addTo(map)
+                .bindPopup("<b>📍 Your Current Location</b><br>Live GPS Active");
+            }
+
+            map.setView([lat, lng], 15);
+            userLocText.innerText = `Live: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            statusText.innerText = `🟢 Live GPS Active (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+            if (!hasShownGpsToast) {
+              swApp.showToast("Live GPS connected", "success");
+              hasShownGpsToast = true;
+            }
+          },
+          (err) => {
+            if (session !== gpsSession) return;
+
+            const messages = {
+              1: "Location permission denied. Allow location access and try again.",
+              2: "Current location is unavailable. Trying again...",
+              3: "Location request timed out. Trying again..."
+            };
+            const message = messages[err.code] || "Unable to determine your location.";
+            statusText.innerText = `❌ ${message}`;
+            userLocText.innerText = message;
+            swApp.showToast(message, "error");
+
+            if (err.code === 1) {
+              navigator.geolocation.clearWatch(watchID);
+              watchID = null;
+              gpsSession++;
+            }
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      } catch (error) {
+        gpsSession++;
+        watchID = null;
+        statusText.innerText = "❌ Unable to start GPS tracking.";
+        userLocText.innerText = "Unable to start GPS tracking";
+        swApp.showToast("Unable to start GPS tracking", "error");
+      }
+    }
+
+    function stopLiveGPS() {
+      gpsSession++;
+      if (watchID !== null) {
+        navigator.geolocation.clearWatch(watchID);
+        watchID = null;
+      }
+      document.getElementById("statusAlert").innerText = "⛔ Live GPS tracking stopped.";
+      document.getElementById("userLocText").innerText = "GPS Inactive";
+      swApp.showToast("GPS Tracking Stopped", "info");
+    }
+
+    // Render Bins with fill level filters
+    function renderBins(filterType) {
+      binMarkers.forEach(m => map.removeLayer(m));
+      binMarkers = [];
+
+      const bins = swApp.getBins();
+      let count = 0;
+
+      bins.forEach(b => {
+        if (filterType === 'high' && b.fillLevel < 70) return;
+
+        let iconEmoji = "🟢";
+        if (b.fillLevel > 70) iconEmoji = "🔴";
+        else if (b.fillLevel >= 40) iconEmoji = "🟡";
+
+        const lat = DEFAULT_LAT + b.latOffset;
+        const lng = DEFAULT_LNG + b.lngOffset;
+
+        const marker = L.marker([lat, lng], { icon: createEmojiIcon(iconEmoji) })
+          .addTo(map)
+          .bindPopup(`
+            <b>🗑️ ${b.name}</b><br>
+            <strong>Location:</strong> ${b.location}<br>
+            <strong>Fill Level:</strong> ${b.fillLevel}%<br>
+            <strong>Waste Type:</strong> ${b.type}<br>
+            <strong>Priority:</strong> ${b.priority}<br>
+            <button onclick="dispatchTruckToBin('${b.id}')" style="margin-top: 8px; padding: 4px 10px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 11px;">
+              🚛 Dispatch Truck
+            </button>
+          `);
+
+        binMarkers.push(marker);
+        count++;
+      });
+
+      document.getElementById("binCountText").innerText = `${count} bins displayed (${filterType} filter).`;
+    }
+
+    function filterBins(type) {
+      renderBins(type);
+      swApp.showToast(`Showing ${type} bins`, "info");
+    }
+
+    // Render Truck & Simulation
+    function renderTruck(coords) {
+      if (truckMarker) map.removeLayer(truckMarker);
+
+      const truck = swApp.getTruck();
+
+      truckMarker = L.marker(coords, { icon: createEmojiIcon("🚛") })
+        .addTo(map)
+        .bindPopup(`
+          <b>🚛 ${truck.name}</b><br>
+          <strong>Status:</strong> ${truck.status}<br>
+          <strong>Driver:</strong> ${truck.driver}<br>
+          <strong>Route:</strong> ${truck.route}<br>
+          <strong>Capacity:</strong> ${truck.capacity}
+        `);
+
+      document.getElementById("truckInfoText").innerText = `${truck.name} — ${truck.status} (${truck.route})`;
+    }
+
+    let isSimulating = false;
+    function toggleTruckSimulation() {
+      const btn = document.getElementById("simTruckBtn");
+      
+      if (isSimulating) {
+        clearInterval(simInterval);
+        isSimulating = false;
+        btn.innerText = "🚛 Simulate Truck Route";
+        swApp.showToast("Truck simulation paused", "info");
+        return;
+      }
+
+      isSimulating = true;
+      btn.innerText = "⏸️ Pause Simulation";
+      swApp.showToast("Starting live truck route simulation...", "success");
+
+      const bins = swApp.getBins();
+      let step = 0;
+
+      simInterval = setInterval(() => {
+        const targetBin = bins[step % bins.length];
+        const newLat = DEFAULT_LAT + targetBin.latOffset;
+        const newLng = DEFAULT_LNG + targetBin.lngOffset;
+
+        renderTruck([newLat, newLng]);
+        swApp.showToast(`Truck #SW-102 reached ${targetBin.name} (${targetBin.fillLevel}% Full)`, "info", 2000);
+
+        step++;
+      }, 4000);
+    }
+
+    // Toggle User Reports Markers
+    function toggleReportMarkers() {
+      reportMarkers.forEach(m => map.removeLayer(m));
+      reportMarkers = [];
+
+      showReports = !showReports;
+
+      if (showReports) {
+        const reports = swApp.getReports();
+        reports.forEach(r => {
+          const lat = r.lat || (DEFAULT_LAT + (Math.random() - 0.5) * 0.01);
+          const lng = r.lng || (DEFAULT_LNG + (Math.random() - 0.5) * 0.01);
+
+          const m = L.marker([lat, lng], { icon: createEmojiIcon("⚠️") })
+            .addTo(map)
+            .bindPopup(`
+              <b>📢 Report #${r.id}</b><br>
+              <strong>Category:</strong> ${r.category}<br>
+              <strong>Location:</strong> ${r.location}<br>
+              <strong>Urgency:</strong> ${r.urgency}<br>
+              <strong>Status:</strong> ${r.status}
+            `);
+
+          reportMarkers.push(m);
+        });
+
+        swApp.showToast(`Displayed ${reports.length} user waste reports on map`, "success");
+      } else {
+        swApp.showToast("Hidden report markers", "info");
+      }
+    }
+
+    function centerMap() {
+      map.setView([DEFAULT_LAT, DEFAULT_LNG], 14);
+      if (userMarker) map.setView(userMarker.getLatLng(), 15);
+      swApp.showToast("Map view centered", "info");
+    }
+
+    function dispatchTruckToBin(binId) {
+      const bin = swApp.getBins().find(b => b.id === binId);
+      if (!bin) return;
+      const truck = { ...swApp.getTruck(), status: "En Route", eta: "8 mins", route: `Depot → ${bin.location}` };
+      swApp.saveTruck(truck);
+      swApp.updateBin(binId, { priority: "In Service" });
+      renderTruck([DEFAULT_LAT + bin.latOffset, DEFAULT_LNG + bin.lngOffset]);
+      swApp.showToast(`Truck #${truck.id} dispatched to ${bin.name}`, "success");
+    }
+
+    function openDriverModal() {
+      document.getElementById("driverModal").classList.add("active");
+    }
+    function closeDriverModal() {
+      document.getElementById("driverModal").classList.remove("active");
+    }
+
+    window.addEventListener("load", initMap);
+  </script>
+</body>
+</html>
